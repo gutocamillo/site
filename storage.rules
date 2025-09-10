@@ -1,0 +1,55 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return request.auth != null && 
+        get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    
+    function isDoctor() {
+      return request.auth != null && 
+        get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'doctor';
+    }
+
+    function isPatient() {
+      return request.auth != null && 
+        get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'patient';
+    }
+
+    // Test uploads folder - Allow admin access explicitly
+    match /test-uploads/{fileName} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Team photos and news images are publicly accessible
+    match /team/{fileName=**} {
+      allow read: if true;
+      allow write: if isAuthenticated() && isAdmin();
+    }
+
+     match /news/{fileName=**} {
+      allow read, write: if request.auth != null;
+    }
+
+    match /newspage/{fileName=**} {
+      allow read: if true;
+      allow write: if isAuthenticated() && isAdmin();
+    }
+
+ // Course images - Allow admins to upload, everyone to read
+    match /courses/{fileName=**} {
+      allow read: if true;
+      allow write: if isAuthenticated() && isAdmin();
+    }
+    
+    // Medical records folder - Simplified for testing
+    match /medical-records/{documentId} {
+      allow read, write: if isAuthenticated();
+      allow list: if isAuthenticated();
+    }
+  }
+}

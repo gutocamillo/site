@@ -1,0 +1,159 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isUserDoc(userId) {
+      return request.auth.uid == userId;
+    }
+    
+    // Separate role check to avoid circular dependency
+    function getUserRole() {
+      let userDoc = get(/databases/$(database)/documents/users/$(request.auth.uid));
+      return userDoc != null ? userDoc.data.role : null;
+    }
+    
+    function isDoctor() {
+      return getUserRole() == 'doctor';
+    }
+
+    function isAdmin() {
+      return getUserRole() == 'admin';
+    }
+    
+    // Users collection - Fixed to avoid circular dependency
+    match /users/{userId} {
+      // Allow users to read their own document without role check to prevent circular dependency
+      // This is essential for storage rules to work properly when checking user roles
+      allow read: if isAuthenticated() && isUserDoc(userId);
+      
+      // Allow any authenticated user to read user documents for role checking
+      // This is necessary for Firebase Storage rules to work properly
+      allow read: if isAuthenticated();
+      
+      // Allow user creation during registration
+      allow create: if isAuthenticated() && isUserDoc(userId);
+      
+      // Allow updates by the user themselves or by admins
+      allow update: if isAuthenticated() && (isAdmin() || isUserDoc(userId));
+    }
+    
+    // Patients collection
+    match /patients/{patientId} {
+      allow read: if isAuthenticated() && (isUserDoc(patientId) || isDoctor() || isAdmin());
+      allow create: if isAuthenticated() && isUserDoc(patientId);
+      allow update: if isAuthenticated() && (isUserDoc(patientId) || isDoctor() || isAdmin());
+    }
+    
+    // Doctors collection
+    match /doctors/{doctorId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAuthenticated() && isUserDoc(doctorId) && isDoctor();
+    }
+    
+    // Connection Test collection - Allow authenticated users to read, write, and delete
+    match /connection_test/{documentId} {
+      allow read, write, delete: if isAuthenticated();
+    }
+    
+    // Appointments collection
+    match /appointments/{appointmentId} {
+      allow read: if isAuthenticated() && (
+        resource.data.patientId == request.auth.uid ||
+        resource.data.doctorId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && (
+        resource.data.patientId == request.auth.uid ||
+        resource.data.doctorId == request.auth.uid ||
+        isAdmin()
+      );
+    }
+    
+    // Medical Records collection
+    match /medicalRecords/{recordId} {
+      allow read: if isAuthenticated() && (
+        resource.data.patientId == request.auth.uid ||
+        resource.data.doctorId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create, update, delete: if isAuthenticated() && (isDoctor() || isAdmin());
+    }
+    
+     // Course Leads collection - Allow unauthenticated users to create leads, admins to read/write/delete
+    match /courseLeads/{leadId} {
+      // Allow anyone to create a lead (for public course interest forms)
+      allow create: if true;
+      // Only admins can read, update and delete leads
+      allow read, update, delete: if isAuthenticated() && isAdmin();
+    }
+    
+    // Courses collection
+    match /courses/{courseId} {
+      // Allow anyone to read active courses
+      allow read: if true;
+      // Only admins can create, update and delete courses
+      allow create, update, delete: if isAuthenticated() && isAdmin();
+    }
+    
+    // News collection
+    match /newspage/{newsId} {
+      allow read: if true;
+      allow write: if isAuthenticated() && isAdmin();
+    }
+
+    // Events collection
+    match /events/{eventId} {
+      allow read: if true;
+      allow write: if isAuthenticated() && isAdmin();
+    }
+    
+    // Testimonials collection
+    match /testimonials/{testimonialId} {
+      allow read: if true;
+      allow create, update, delete: if isAuthenticated() && isAdmin();
+    }
+    
+    // Financial Patients collection - Only admins can manage
+    match /financial_patients/{patientId} {
+      allow read, write, delete: if isAuthenticated() && isAdmin();
+    }
+    
+    // Invoices collection - Only admins can manage
+    match /invoices/{invoiceId} {
+      allow read, write, delete: if isAuthenticated() && isAdmin();
+    }
+    
+    // Payments collection - Only admins can manage
+    match /payments/{paymentId} {
+      allow read, write, delete: if isAuthenticated() && isAdmin();
+    }
+    
+    // WhatsApp Messages collection - Only admins can manage
+    match /whatsapp_messages/{messageId} {
+      allow read, write, delete: if isAuthenticated() && isAdmin();
+    }
+    
+    // Agenda collection - Only authenticated users can manage
+    match /agenda/{eventId} {
+      allow read, write, delete: if isAuthenticated();
+    }
+    
+    // Evaluation modules collections
+    match /Cadastro_de_pacientes/{patientId} {
+      allow read, write, delete: if isAuthenticated() && (isDoctor() || isAdmin());
+    }
+    
+    match /prontuario/{recordId} {
+      allow read, write, delete: if isAuthenticated() && (isDoctor() || isAdmin());
+    }
+    
+    match /{document=**} {
+      allow read, write, delete: if isAuthenticated() && (isDoctor() || isAdmin());
+    }
+  }
+}

@@ -1,0 +1,24 @@
+# Build/Node
+node_modules/
+dist/
+.vite/
+.DS_Store
+
+# VS Code
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Env (não versionar segredos)
+.env
+.env.*
+!.env.example
+
+# Credenciais/segredos
+credentials/
+*service*account*.json
+*-adminsdk-*.json
+*.p12
+*.pem
+*.p8
+firebase-credentials.json
