@@ -18,7 +18,10 @@ import CreateAdminPage from './pages/admin/CreateAdminPage';
 import PatientDashboard from './pages/patient/PatientDashboard';
 import DoctorDashboard from './pages/doctor/DoctorDashboard';
 import AdminDashboard from './pages/admin/AdminDashboard';
+<<<<<<< HEAD
 import TestUploadPage from './pages/TestUploadPage';
+=======
+>>>>>>> 78271026 (chore: update com aba pacientes redesenhadat)
 import NotFoundPage from './pages/NotFoundPage';
 import AuthGuard from './components/auth/AuthGuard';
 import { AuthProvider } from './context/AuthContext';
@@ -40,7 +43,10 @@ function App() {
           <Route path="cursos" element={<CursosPage />} />
           <Route path="eventos" element={<EventsPage />} />
           <Route path="create-admin" element={<CreateAdminPage />} />
+<<<<<<< HEAD
           <Route path="test-upload" element={<TestUploadPage />} />
+=======
+>>>>>>> 78271026 (chore: update com aba pacientes redesenhadat)
           <Route path="/admin/financial-new" element={<NewFinancialDashboard />} />
           
           {/* Auth Routes */}

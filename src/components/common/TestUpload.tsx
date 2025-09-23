@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { useEffect, useState } from 'react';
 import { storage } from '../../config/firebase';
 import { ref, uploadBytes } from 'firebase/storage';
@@ -170,8 +171,93 @@ const TestUpload = () => {
           </p>
         </div>
       )}
+=======
+import { useState } from 'react';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { storage } from '../../config/firebase';
+import { toast } from 'react-toastify';
+import { UploadCloud, CheckCircle, XCircle } from 'lucide-react';
+
+const TestUpload = () => {
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadStatus, setUploadStatus] = useState<'success' | 'error' | null>(null);
+  const [fileName, setFileName] = useState<string | null>(null);
+
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) {
+      return;
+    }
+
+    setIsUploading(true);
+    setUploadStatus(null);
+    setFileName(file.name);
+
+    try {
+      const storageRef = ref(storage, `test-uploads/${file.name}`);
+      await uploadBytes(storageRef, file);
+      const downloadURL = await getDownloadURL(storageRef);
+      
+      setUploadStatus('success');
+      toast.success(`Upload de "${file.name}" realizado com sucesso! URL: ${downloadURL}`);
+    } catch (error) {
+      console.error('Erro ao fazer upload:', error);
+      setUploadStatus('error');
+      toast.error(`Falha no upload de "${file.name}". Verifique as regras do Firebase Storage.`);
+    } finally {
+      setIsUploading(false);
+      event.target.value = ''; // Clear the input
+    }
+  };
+
+  return (
+    <div className="bg-white rounded-lg shadow-sm p-6 border">
+      <h3 className="text-lg font-semibold text-gray-900 mb-4">Teste de Upload de Arquivo</h3>
+      <div className="flex items-center justify-between">
+        <input
+          type="file"
+          onChange={handleFileUpload}
+          disabled={isUploading}
+          className="block w-full text-sm text-gray-500
+            file:mr-4 file:py-2 file:px-4
+            file:rounded-md file:border-0
+            file:text-sm file:font-medium
+            file:bg-primary-50 file:text-primary-700
+            hover:file:bg-primary-100 disabled:opacity-50 disabled:cursor-not-allowed"
+        />
+        {isUploading ? (
+          <div className="flex items-center text-blue-600 ml-4">
+            <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600 mr-2"></div>
+            <span>Enviando...</span>
+          </div>
+        ) : uploadStatus === 'success' ? (
+          <div className="flex items-center text-green-600 ml-4">
+            <CheckCircle className="w-5 h-5 mr-2" />
+            <span>Sucesso!</span>
+          </div>
+        ) : uploadStatus === 'error' ? (
+          <div className="flex items-center text-red-600 ml-4">
+            <XCircle className="w-5 h-5 mr-2" />
+            <span>Falha!</span>
+          </div>
+        ) : (
+          <UploadCloud className="w-5 h-5 text-gray-500 ml-4" />
+        )}
+      </div>
+      {fileName && (
+        <p className="text-xs text-gray-500 mt-2">Arquivo: {fileName}</p>
+      )}
+      <p className="text-xs text-gray-500 mt-2">
+        Este teste tenta fazer upload de um arquivo para a pasta `test-uploads` no Firebase Storage.
+        Verifique as regras do seu Storage para permitir `read, write` para `request.auth != null` nesta pasta.
+      </p>
+>>>>>>> 78271026 (chore: update com aba pacientes redesenhadat)
     </div>
   );
 };
 
+<<<<<<< HEAD
 export default TestUpload;
+=======
+export default TestUpload;
+>>>>>>> 78271026 (chore: update com aba pacientes redesenhadat)

@@ -20,10 +20,19 @@ import { DollarSign, Calendar as CalendarIcon } from 'lucide-react';
 import TestimonialsEditor from './TestimonialsEditor';
 import AgendaPage from './AgendaPage';
 import AgendaReports from './AgendaReports';
+<<<<<<< HEAD
 import EvaluationsPage from './EvaluationsPage';
 import { ClipboardList } from 'lucide-react';
 import NewAssessmentsPage from './NewAssessmentsPage';
 import NewFinancialDashboard from './NewFinancialDashboard';
+=======
+import ProntuarioPage from './ProntuarioPage';
+import { ClipboardList } from 'lucide-react';
+import NewAssessmentsPage from './NewAssessmentsPage';
+import NewFinancialDashboard from './NewFinancialDashboard';
+import PatientRegistrationPage from './PatientRegistrationPage';
+
+>>>>>>> 78271026 (chore: update com aba pacientes redesenhadat)
 interface MedicalRecord {
   id: string;
   name: string;
@@ -75,11 +84,20 @@ const AdminDashboard = () => {
       label: 'Pacientes',
       icon: Stethoscope,
       tabs: [
+<<<<<<< HEAD
         { id: 'evaluations', label: 'Avaliações', icon: Stethoscope },
         { id: 'documents', label: 'Documentos', icon: FileText },
         { id: 'agenda', label: 'Agenda', icon: CalendarIcon },
         { id: 'agenda-reports', label: 'Relatórios', icon: BarChart3 },
         { id: 'assessments-new', label: 'Avaliações (novo)', icon: ClipboardList },
+=======
+        { id: 'patient-registration', label: 'Cadastro de Pacientes', icon: UserPlus },
+        { id: 'prontuario', label: 'Prontuário', icon: FileText },
+        { id: 'documents', label: 'Documentos', icon: FileText },
+        { id: 'agenda', label: 'Agenda', icon: CalendarIcon },
+        { id: 'agenda-reports', label: 'Relatórios', icon: BarChart3 },
+        { id: 'assessments-new', label: 'Avaliações Clínicas', icon: ClipboardList },
+>>>>>>> 78271026 (chore: update com aba pacientes redesenhadat)
 
       ]
     },
@@ -543,8 +561,15 @@ const AdminDashboard = () => {
         return <AgendaPage />;
       case 'agenda-reports':
         return <AgendaReports />;
+<<<<<<< HEAD
       case 'evaluations':
         return <EvaluationsPage />;
+=======
+      case 'patient-registration':
+        return <PatientRegistrationPage />;
+      case 'prontuario':
+        return <ProntuarioPage />;
+>>>>>>> 78271026 (chore: update com aba pacientes redesenhadat)
       case 'assessments-new':
         return <NewAssessmentsPage />;
       default:
